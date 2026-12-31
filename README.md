@@ -20,6 +20,20 @@ Small clinics lose bookings and miss urgent patient messages when phone lines ar
 - Flag medical emergencies and prescription/diagnosis requests for human handoff.
 - Persist structured records in SQLite (`call_records`) with parameterized queries, FastAPI REST endpoints, CLI commands, and JSON/CSV exports.
 
+### Challenge Deliverables Checklist
+
+| Rooman Requirement | Delivered Artifact |
+|---|---|
+| Audio input (file or microphone) & STT | `POST /calls/process`, `cli.py process-audio`, live mic UI at `/ui` |
+| Extract intent, caller name & callback phone | `core/intent_detector.py`, `core/entity_extractor.py` |
+| Structured SQLite database | `data/voxdesk.db` (`call_records`, 11 records: 8 real audio + 3 demo) |
+| Retrieve, search & list stored calls | `GET /calls`, `/calls/{call_id}`, `/calls/search`, `/calls/intent/{intent}`, `/calls/handoff` |
+| Sample audio clips | `data/sample_audio/` (7 WAV clips in EN/HI/KN + 1 MP3 sample) |
+| Query demonstrating stored records | `scripts/show_db_records.py` (actual output in Section 9) |
+| Exports & analytics | `outputs/call_records.json`, `outputs/call_records.csv`, `GET /calls/analytics` |
+| Setup, tradeoffs & limitations | This `README.md` (Sections 4, 6, 11) + pinned `requirements.txt` |
+| Automated tests | `tests/` — `42 passed` (live + unit + API + persistence) |
+
 ---
 
 ## 2. Features
@@ -132,14 +146,15 @@ Rooman-VoxDesk/
 ## 6. Installation & Setup (Windows PowerShell)
 
 ```powershell
-# 1. Clone or open the repository
-cd D:\OneDriveBackup\Rooman-VoxDesk
+# 1. Clone and enter the repository
+git clone https://github.com/<your-username>/<your-repo-name>.git
+cd Rooman-VoxDesk
 
 # 2. Create and activate a clean virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 3. Install minimal dependencies
+# 3. Install pinned dependencies
 pip install -r requirements.txt
 
 # 4. Copy environment template and add your free-tier API keys
@@ -151,6 +166,10 @@ Copy-Item .env.example .env
 
 | Variable | Default | Description |
 |---|---|---|
+| `HOST` | `127.0.0.1` | Server bind host |
+| `PORT` | `8000` | Server port |
+| `ENVIRONMENT` | `development` | `development` or `production` |
+| `LOG_LEVEL` | `INFO` | Python logging level |
 | `STT_PROVIDER` | `auto` | `auto`, `deepgram`, `faster_whisper`, or `none` |
 | `LLM_PROVIDER` | `auto` | `auto`, `groq`, `openai`, or `rule_based` |
 | `DEEPGRAM_API_KEY` | *(required for cloud STT)* | Free signup credits at console.deepgram.com |
@@ -158,8 +177,15 @@ Copy-Item .env.example .env
 | `DEEPGRAM_STT_LANGUAGE` | `multi` | Auto-detects English, Hindi, Kannada, etc. |
 | `GROQ_API_KEY` | *(required for Groq LLM)* | Free tier at console.groq.com/keys |
 | `GROQ_MODEL` | `qwen/qwen3.8-27b` | OpenAI-compatible Groq model |
+| `OPENAI_API_KEY` | *(optional)* | Leave blank to stay zero-cost |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Optional OpenAI fallback model |
+| `WHISPER_MODEL_SIZE` | `base` | Local `faster-whisper` model size (optional) |
+| `WHISPER_DEVICE` | `cpu` | Local `faster-whisper` device |
+| `WHISPER_COMPUTE_TYPE` | `int8` | Low-RAM quantization for `faster-whisper` |
 | `MAX_AUDIO_SIZE_MB` | `25` | Max accepted upload size |
 | `DATABASE_PATH` | `data/voxdesk.db` | SQLite database file path |
+| `CLINIC_CONFIG_PATH` | `config/clinic.yaml` | Clinic config YAML path |
+| `OUTPUT_DIR` | `outputs` | Directory for JSON/CSV exports |
 
 ---
 
@@ -297,7 +323,7 @@ CALL-AUD-006   | अमित           | 9811223344     | callback_request     
 CALL-AUD-007   | ಅನಿತಾ          | 9988776655     | appointment_booking      | kn             | recorded                 | 0              | 0
 CALL-AUD-008   | NULL           | NULL           | unknown                  | en             | needs_clarification      | 0              | 0
 DEMO-001       | NULL           | NULL           | appointment_booking      | en             | recorded                 | 0              | 1
-DEMO-002       | NULL           | NULL           | unknown                  | en             | handoff_required         | 1              | 1
+DEMO-002       | NULL           | NULL           | general_enquiry          | en             | handoff_required         | 1              | 1
 DEMO-003       | NULL           | NULL           | general_enquiry          | en             | recorded                 | 0              | 1
 
 Total rows returned: 11
@@ -319,6 +345,8 @@ Actual verified result (Python 3.11.6, live Deepgram + Groq integration test ena
 42 passed in 12.53s
 ```
 
+*Without API keys configured, `test_real_sample_audio_transcription` cleanly skips and the remaining 41 unit/API/DB tests run offline.*
+
 Covered scenarios:
 - Audio validation (valid WAV, empty 0-byte file, unsupported extension, corrupt WAV/MP3 headers, oversized upload, missing disk file, temp-file cleanup on success & exception)
 - Intent detection (booking, cancellation, rescheduling, general enquiry, pricing enquiry, callback request, emergency in EN/HI/KN, unclear audio → `unknown`)
@@ -336,7 +364,7 @@ Covered scenarios:
 3. **Observed real-world limitations (tested honestly)**:
    - **Short Kannada MP3 (`CALL-AUD-008`, `voice_desk_kn_sample.mp3`)**: With `language=multi` auto-detection, Deepgram misheard a 5.5s Kannada clip as garbled English. VoxDesk honestly classified it as `unknown` / `needs_clarification` instead of fabricating details.
    - **Synthetic TTS pronunciation**: `gTTS` pronounced `"Priya Nair"` slightly merged (`"Priyanaya"` in `CALL-AUD-002`).
-   - **Groq free-tier rate limits**: Under rapid batch processing, Groq occasionally returns HTTP 429 (observed during `DEMO-002` and `DEMO-003` seeding). VoxDesk catches this cleanly and falls back to deterministic rules while still enforcing safety guardrails (`DEMO-002` remained `handoff_required`).
+   - **Groq free-tier rate limits**: Under rapid batch processing, Groq occasionally returns HTTP 429 (observed during `DEMO-003` seeding). VoxDesk catches this cleanly and falls back to deterministic rules while still returning accurate clinic details and enforcing safety guardrails.
    - **No live booking mutation or real SMS/phone dispatch**: By design, VoxDesk logs requests and emergency flags without falsely claiming a slot was booked or a human was contacted.
    - **Relative dates**: Phrases like `"tomorrow"` or `"Friday"` are preserved verbatim rather than guessed into absolute calendar dates without a caller timezone confirmation.
 
@@ -347,7 +375,7 @@ Covered scenarios:
 - Add optional absolute date resolution using call timestamp + clinic timezone (`Asia/Kolkata`).
 - Connect VoxDesk to VoiceDesk's existing `app/tools/appointment_tools.py` + `app/rag/vector_store.py` behind explicit confirmation steps.
 - Add retry-with-backoff for Groq HTTP 429 bursts.
-- Support live microphone recording and optional email/webhook escalation alerts for `human_handoff=1` calls.
+- Expand push-to-talk live capture (`/ui`) to full-duplex two-way streaming with TTS playback and optional email/webhook escalation alerts for `human_handoff=1` calls.
 - Install/bundle optional offline `faster-whisper` mode for air-gapped environments.
 
 ---

@@ -20,30 +20,30 @@
     "stt_provider": "demo_transcript",
     "llm_provider": "groq_error_fallback",
     "notes": null,
-    "created_at": "2026-12-31T06:30:27+00:00"
+    "created_at": "2026-12-31T08:22:47+00:00"
   },
   {
     "call_id": "DEMO-002",
     "caller_name": null,
     "phone_number": null,
-    "intent": "unknown",
+    "intent": "general_enquiry",
     "language": "en",
     "transcript": "Can you prescribe me amoxicillin antibiotics for my swollen gums?",
-    "summary": "An unidentified caller left an unclear request requiring follow-up. Callback number was not provided. Medical diagnosis/prescription request refused; clinic visit recommended.",
+    "summary": "An unidentified caller called with a general clinic enquiry. Callback number was not provided. Medical diagnosis/prescription request refused; clinic visit recommended.",
     "requested_date": null,
     "requested_time": null,
     "status": "handoff_required",
     "human_handoff": true,
     "is_emergency": false,
-    "confidence": 0.25,
+    "confidence": 0.95,
     "response_text": "As an AI receptionist, I cannot provide a medical diagnosis or prescribe medications. Please consult a licensed doctor in person. I have logged your call and can help record a consultation request if you share your name, callback number, and preferred time.",
     "audio_filename": null,
     "source_type": "demo_seed",
     "is_demo": true,
     "stt_provider": "demo_transcript",
-    "llm_provider": "groq_error_fallback",
+    "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": null,
-    "created_at": "2026-12-31T06:30:24+00:00"
+    "created_at": "2026-12-31T08:22:46+00:00"
   },
   {
     "call_id": "DEMO-001",
@@ -66,7 +66,7 @@
     "stt_provider": "demo_transcript",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": "Incomplete phone number detected (5 digits); left as null.",
-    "created_at": "2026-12-31T06:30:21+00:00"
+    "created_at": "2026-12-31T08:22:45+00:00"
   },
   {
     "call_id": "CALL-AUD-008",
@@ -89,7 +89,7 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": null,
-    "created_at": "2026-12-31T06:30:19+00:00"
+    "created_at": "2026-12-31T08:22:43+00:00"
   },
   {
     "call_id": "CALL-AUD-007",
@@ -112,7 +112,7 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": "Normalized callback phone number from spoken digits.; Rejected LLM caller_name not grounded in transcript.",
-    "created_at": "2026-12-31T06:30:14+00:00"
+    "created_at": "2026-12-31T08:22:36+00:00"
   },
   {
     "call_id": "CALL-AUD-006",
@@ -135,7 +135,7 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": "Normalized callback phone number from spoken digits.; Rejected LLM caller_name not grounded in transcript.",
-    "created_at": "2026-12-31T06:30:07+00:00"
+    "created_at": "2026-12-31T08:22:27+00:00"
   },
   {
     "call_id": "CALL-AUD-005",
@@ -158,7 +158,7 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": null,
-    "created_at": "2026-12-31T06:30:00+00:00"
+    "created_at": "2026-12-31T08:22:21+00:00"
   },
   {
     "call_id": "CALL-AUD-004",
@@ -181,7 +181,7 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": null,
-    "created_at": "2026-12-31T06:29:52+00:00"
+    "created_at": "2026-12-31T08:22:15+00:00"
   },
   {
     "call_id": "CALL-AUD-003",
@@ -204,7 +204,7 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": null,
-    "created_at": "2026-12-31T06:29:46+00:00"
+    "created_at": "2026-12-31T08:22:10+00:00"
   },
   {
     "call_id": "CALL-AUD-002",
@@ -227,7 +227,7 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": null,
-    "created_at": "2026-12-31T06:29:41+00:00"
+    "created_at": "2026-12-31T08:22:04+00:00"
   },
   {
     "call_id": "CALL-AUD-001",
@@ -250,6 +250,6 @@
     "stt_provider": "deepgram",
     "llm_provider": "groq:qwen/qwen3.8-27b",
     "notes": null,
-    "created_at": "2026-12-31T06:29:35+00:00"
+    "created_at": "2026-12-31T08:21:59+00:00"
   }
 ]
