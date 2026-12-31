@@ -29,8 +29,18 @@ def test_health_endpoint(isolated_client):
     body = resp.json()
     assert body["project"] == "VoxDesk"
     assert body["status"] == "healthy"
+    assert body["ui_url"] == "/ui"
     assert "GROQ_API_KEY" not in resp.text
     assert "DEEPGRAM_API_KEY" not in resp.text
+
+
+def test_live_voice_ui_endpoint(isolated_client):
+    client, _ = isolated_client
+    resp = client.get("/ui")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers.get("content-type", "")
+    assert "Start Live Recording" in resp.text
+    assert "/calls/process" in resp.text
 
 
 def test_upload_invalid_and_empty_audio_return_400(isolated_client):

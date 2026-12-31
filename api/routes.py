@@ -4,10 +4,11 @@ Route ordering note:
 Static `/calls/...` paths (search, handoff, analytics, intent, export) are
 declared BEFORE `/calls/{call_id}` so FastAPI never shadows them.
 """
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 
 from config import clinic_config, settings
 from core.audio_processor import AudioValidationError
@@ -36,6 +37,9 @@ from services.report_generator import (
 router = APIRouter()
 
 
+UI_INDEX_PATH = Path(__file__).resolve().parent.parent / "static" / "index.html"
+
+
 @router.get("/", tags=["Health"])
 async def root_health():
     """Health check and project metadata (never exposes secrets)."""
@@ -49,8 +53,17 @@ async def root_health():
         "stt_provider": settings.resolve_stt_provider(),
         "llm_provider": settings.resolve_llm_provider(),
         "database_exists": settings.database_path.exists(),
+        "ui_url": "/ui",
         "docs_url": "/docs",
     }
+
+
+@router.get("/ui", include_in_schema=False)
+async def live_voice_ui():
+    """Lightweight browser UI for live microphone recording and audio file uploads."""
+    if not UI_INDEX_PATH.exists():
+        raise HTTPException(status_code=404, detail="Live voice UI not found.")
+    return FileResponse(UI_INDEX_PATH, media_type="text/html; charset=utf-8")
 
 
 @router.post("/calls/process", response_model=CallProcessResponse, status_code=201, tags=["Calls"])

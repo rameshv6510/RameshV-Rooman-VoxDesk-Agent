@@ -68,7 +68,7 @@ flowchart TD
 | **Safety Guardrails** | Multilingual keyword + refusal handler | Free / Deterministic | Expanded from VoiceDesk `evals/safety_eval.py` |
 | **Domain Config** | `config/clinic.yaml` (SmileCare Dental Clinic) | Static YAML | Reused directly from VoiceDesk |
 | **Demo Audio** | `gTTS` + `ffmpeg` (16 kHz mono PCM WAV) | Free / Local tool | Newly generated |
-| **Testing** | `pytest` + FastAPI `TestClient` | Free / Open-source | Newly written (41 tests) |
+| **Testing** | `pytest` + FastAPI `TestClient` | Free / Open-source | Newly written (42 tests) |
 
 ### Why this stack? (Zero-Cost & 8 GB RAM Reasoning)
 - **Hardware constraint**: This machine has **~5.9 GB usable RAM (8 GB installed)**. Running local 7B LLMs or full PyTorch + Pipecat + WebRTC + ChromaDB would add heavy memory and setup overhead.
@@ -105,7 +105,9 @@ Rooman-VoxDesk/
 │   ├── call_manager.py           # End-to-end processing orchestrator
 │   └── report_generator.py       # Analytics + JSON/CSV export generators
 ├── api/
-│   └── routes.py                 # FastAPI REST endpoints
+│   └── routes.py                 # FastAPI REST endpoints + /ui route
+├── static/
+│   └── index.html                # Live microphone & file-upload web UI (zero extra deps)
 ├── scripts/
 │   ├── generate_sample_audio.py  # Generates 7 EN/HI/KN WAV clips via gTTS + ffmpeg
 │   ├── seed_demo_data.py         # Runs sample audio + clearly labeled demo edge cases
@@ -169,7 +171,10 @@ Copy-Item .env.example .env
 uvicorn app:app --reload --port 8000
 ```
 
-Interactive Swagger docs: `http://127.0.0.1:8000/docs`
+- **Live Voice UI (microphone + file upload):** `http://127.0.0.1:8000/ui`
+- **Interactive Swagger docs:** `http://127.0.0.1:8000/docs`
+
+> The `/ui` page uses the browser's built-in microphone API (zero extra Python packages), encodes speech directly to 16 kHz mono PCM WAV in the browser, posts it to `POST /calls/process`, displays the live extracted JSON + safety badge, and refreshes the stored SQLite calls table.
 
 ### Use the CLI
 
@@ -202,6 +207,7 @@ python scripts\show_db_records.py
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/` | Health check, active providers, project info (no secrets) |
+| `GET` | `/ui` | Live microphone recording & audio-upload web UI |
 | `POST` | `/calls/process` | Upload audio (`multipart/form-data`), transcribe, extract, save (`201`) |
 | `POST` | `/calls/process-transcript` | Process raw transcript JSON directly (`201`) |
 | `GET` | `/calls` | List stored call records (`?limit=100&offset=0&include_demo=true`) |
@@ -310,7 +316,7 @@ pytest -v tests/
 Actual verified result (Python 3.11.6, live Deepgram + Groq integration test enabled):
 
 ```text
-41 passed in 12.80s
+42 passed in 12.53s
 ```
 
 Covered scenarios:

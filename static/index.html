@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxDesk — Live Voice Receptionist</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192442;
+      --border: #26355e;
+      --text: #eef2ff;
+      --muted: #98a6cc;
+      --accent: #4f8cff;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #162244 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .links a {
+      color: #b7ccff;
+      text-decoration: none;
+      margin-left: 14px;
+      font-size: 0.9rem;
+    }
+    .links a:hover { text-decoration: underline; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    button, select, input[type="file"] {
+      font: inherit;
+      border-radius: 10px;
+    }
+    button {
+      border: 0;
+      padding: 11px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #recordBtn { background: var(--accent); color: #fff; }
+    #recordBtn.recording { background: var(--danger); }
+    #uploadBtn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .meter-wrap {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .meter-bg {
+      flex: 1;
+      height: 10px;
+      background: #0d1428;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    #meterBar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.08s linear;
+    }
+    .status-line {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .status-line.error { color: #fca5a5; }
+    .status-line.ok { color: #86efac; }
+    .divider {
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+      padding-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .field {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .field .label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-safe { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-emergency { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .box {
+      margin-top: 12px;
+      background: #0d1428;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+    .box strong { color: #b7ccff; display: block; margin-bottom: 4px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; }
+    #previewAudio { width: 100%; margin-top: 12px; display: none; }
+    .hidden { display: none; }
+    .hint { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>VoxDesk — Live Voice Receptionist</h1>
+        <p class="subtitle">Speak directly into your microphone or upload an audio clip (English, Hindi, Kannada)</p>
+      </div>
+      <div class="links">
+        <a href="/docs" target="_blank">Swagger API Docs</a>
+        <a href="/calls/export/json" target="_blank">Export JSON</a>
+        <a href="/calls/export/csv" target="_blank">Export CSV</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="controls">
+        <button id="recordBtn">Start Live Recording</button>
+        <label for="langSelect" style="color: var(--muted); font-size: 0.9rem;">Language:</label>
+        <select id="langSelect">
+          <option value="auto" selected>Auto-detect (EN / HI / KN)</option>
+          <option value="en">English (en)</option>
+          <option value="hi">Hindi (hi)</option>
+          <option value="kn">Kannada (kn)</option>
+        </select>
+        <span id="timer" style="font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600;">00:00</span>
+      </div>
+
+      <div class="meter-wrap">
+        <span style="font-size: 0.8rem; color: var(--muted); width: 70px;">Mic level</span>
+        <div class="meter-bg"><div id="meterBar"></div></div>
+      </div>
+
+      <audio id="previewAudio" controls></audio>
+      <div id="status" class="status-line">Ready. Click "Start Live Recording" and allow microphone access.</div>
+      <div class="hint">Audio is encoded to 16 kHz mono WAV right in your browser, sent to <code>POST /calls/process</code>, transcribed, analyzed, and saved to SQLite.</div>
+
+      <div class="divider">
+        <span style="font-size: 0.88rem; color: var(--muted);">Or upload an audio file:</span>
+        <input id="fileInput" type="file" accept=".wav,.mp3,.m4a,.ogg,.flac,.webm,audio/*" />
+        <button id="uploadBtn">Process File</button>
+      </div>
+    </section>
+
+    <section id="resultCard" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0; font-size:1.15rem;">Processed Call Result</h2>
+        <span id="safetyBadge" class="badge badge-safe">Normal</span>
+      </div>
+
+      <div class="grid">
+        <div class="field"><div class="label">Call ID</div><div id="resCallId" class="value">—</div></div>
+        <div class="field"><div class="label">Intent</div><div id="resIntent" class="value">—</div></div>
+        <div class="field"><div class="label">Caller Name</div><div id="resName" class="value">—</div></div>
+        <div class="field"><div class="label">Callback Phone</div><div id="resPhone" class="value">—</div></div>
+        <div class="field"><div class="label">Language</div><div id="resLang" class="value">—</div></div>
+        <div class="field"><div class="label">Requested Date / Time</div><div id="resDateTime" class="value">—</div></div>
+        <div class="field"><div class="label">Status</div><div id="resStatus" class="value">—</div></div>
+        <div class="field"><div class="label">STT / LLM</div><div id="resProviders" class="value">—</div></div>
+      </div>
+
+      <div class="box"><strong>Transcript</strong><span id="resTranscript"></span></div>
+      <div class="box"><strong>Summary</strong><span id="resSummary"></span></div>
+      <div class="box"><strong>Receptionist Response</strong><span id="resResponse"></span></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0; font-size:1.1rem;">Stored Calls (SQLite)</h2>
+        <button id="refreshBtn" style="background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; font-size: 0.85rem;">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Call ID</th>
+              <th>Caller</th>
+              <th>Phone</th>
+              <th>Intent</th>
+              <th>Lang</th>
+              <th>Status</th>
+              <th>Handoff</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="callsBody">
+            <tr><td colspan="8" style="color: var(--muted);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const recordBtn = document.getElementById("recordBtn");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const fileInput = document.getElementById("fileInput");
+    const langSelect = document.getElementById("langSelect");
+    const statusEl = document.getElementById("status");
+    const timerEl = document.getElementById("timer");
+    const meterBar = document.getElementById("meterBar");
+    const previewAudio = document.getElementById("previewAudio");
+    const resultCard = document.getElementById("resultCard");
+    const callsBody = document.getElementById("callsBody");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    let isRecording = false;
+    let audioCtx = null;
+    let mediaStream = null;
+    let processor = null;
+    let analyser = null;
+    let pcmChunks = [];
+    let inputSampleRate = 48000;
+    let timerInterval = null;
+    let rafId = null;
+    let startTime = 0;
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status-line" + (type ? " " + type : "");
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(Math.floor(sec % 60)).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function downsampleBuffer(buffer, inRate, outRate) {
+      if (outRate === inRate) return buffer;
+      const ratio = inRate / outRate;
+      const newLength = Math.round(buffer.length / ratio);
+      const result = new Float32Array(newLength);
+      let offsetResult = 0;
+      let offsetBuffer = 0;
+      while (offsetResult < result.length) {
+        const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+        let accum = 0, count = 0;
+        for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
+          accum += buffer[i];
+          count++;
+        }
+        result[offsetResult] = count > 0 ? accum / count : 0;
+        offsetResult++;
+        offsetBuffer = nextOffsetBuffer;
+      }
+      return result;
+    }
+
+    function encodeWav(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([view], { type: "audio/wav" });
+    }
+
+    function mergeChunks(chunks) {
+      const total = chunks.reduce((acc, c) => acc + c.length, 0);
+      const merged = new Float32Array(total);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.length;
+      }
+      return merged;
+    }
+
+    function drawMeter() {
+      if (!analyser || !isRecording) {
+        meterBar.style.width = "0%";
+        return;
+      }
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteTimeDomainData(data);
+      let peak = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = Math.abs(data[i] - 128) / 128;
+        if (v > peak) peak = v;
+      }
+      meterBar.style.width = Math.min(100, Math.round(peak * 180)) + "%";
+      rafId = requestAnimationFrame(drawMeter);
+    }
+
+    async function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus("Your browser does not support microphone capture. Try Chrome or Edge on http://127.0.0.1:8000/ui.", "error");
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        inputSampleRate = audioCtx.sampleRate;
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+
+        processor = audioCtx.createScriptProcessor(4096, 1, 1);
+        pcmChunks = [];
+        processor.onaudioprocess = (e) => {
+          if (!isRecording) return;
+          const channel = e.inputBuffer.getChannelData(0);
+          pcmChunks.push(new Float32Array(channel));
+        };
+
+        source.connect(analyser);
+        source.connect(processor);
+        processor.connect(audioCtx.destination);
+
+        isRecording = true;
+        startTime = Date.now();
+        recordBtn.textContent = "Stop & Process Call";
+        recordBtn.classList.add("recording");
+        uploadBtn.disabled = true;
+        setStatus("Recording live audio... speak clearly, then click \"Stop & Process Call\".");
+
+        timerEl.textContent = "00:00";
+        timerInterval = setInterval(() => {
+          timerEl.textContent = formatTime((Date.now() - startTime) / 1000);
+        }, 250);
+        drawMeter();
+      } catch (err) {
+        setStatus("Microphone access denied or unavailable: " + err.message, "error");
+      }
+    }
+
+    async function stopAndProcess() {
+      isRecording = false;
+      recordBtn.textContent = "Start Live Recording";
+      recordBtn.classList.remove("recording");
+      clearInterval(timerInterval);
+      if (rafId) cancelAnimationFrame(rafId);
+      meterBar.style.width = "0%";
+
+      if (processor) processor.disconnect();
+      if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+      if (audioCtx) {
+        try { await audioCtx.close(); } catch (_) {}
+      }
+
+      const merged = mergeChunks(pcmChunks);
+      const durationSec = merged.length / inputSampleRate;
+      if (durationSec < 0.3) {
+        uploadBtn.disabled = false;
+        setStatus("Recording was too short (< 0.3s). Please try speaking again.", "error");
+        return;
+      }
+
+      const resampled = downsampleBuffer(merged, inputSampleRate, 16000);
+      const wavBlob = encodeWav(resampled, 16000);
+      const url = URL.createObjectURL(wavBlob);
+      previewAudio.src = url;
+      previewAudio.style.display = "block";
+
+      const filename = `live_call_${new Date().toISOString().replace(/[:.]/g, "-")}.wav`;
+      await sendAudio(wavBlob, filename);
+      uploadBtn.disabled = false;
+    }
+
+    async function sendAudio(blobOrFile, filename) {
+      recordBtn.disabled = true;
+      uploadBtn.disabled = true;
+      setStatus("Uploading & processing audio (STT -> safety -> extraction -> SQLite)...");
+
+      const form = new FormData();
+      form.append("file", blobOrFile, filename);
+      const lang = langSelect.value;
+      if (lang && lang !== "auto") {
+        form.append("language", lang);
+      }
+
+      try {
+        const resp = await fetch("/calls/process", { method: "POST", body: form });
+        const data = await resp.json();
+        if (!resp.ok) {
+          setStatus("Error: " + (data.detail || `HTTP ${resp.status}`), "error");
+          return;
+        }
+        renderResult(data);
+        setStatus(`Call saved as ${data.call_id} (status: ${data.status}).`, "ok");
+        await loadCalls();
+      } catch (err) {
+        setStatus("Network error: " + err.message, "error");
+      } finally {
+        recordBtn.disabled = false;
+        uploadBtn.disabled = false;
+      }
+    }
+
+    function renderResult(data) {
+      resultCard.classList.remove("hidden");
+      const ent = data.entities || {};
+      const safety = data.safety || {};
+      const tx = data.transcription || {};
+      const rec = data.record || {};
+
+      document.getElementById("resCallId").textContent = data.call_id || "—";
+      document.getElementById("resIntent").textContent = `${data.intent?.intent || "unknown"} (${Math.round((data.intent?.confidence || 0) * 100)}%)`;
+      document.getElementById("resName").textContent = ent.caller_name || "null (not provided)";
+      document.getElementById("resPhone").textContent = ent.phone_number || (ent.incomplete_phone_detected ? "null (incomplete)" : "null (not provided)");
+      document.getElementById("resLang").textContent = ent.language || tx.language || "—";
+      const dt = [ent.requested_date, ent.requested_time].filter(Boolean).join(" • ");
+      document.getElementById("resDateTime").textContent = dt || "—";
+      document.getElementById("resStatus").textContent = data.status || "—";
+      document.getElementById("resProviders").textContent = `${tx.provider || "—"} / ${rec.llm_provider || "—"}`;
+      document.getElementById("resTranscript").textContent = tx.text || tx.error || "(empty transcript)";
+      document.getElementById("resSummary").textContent = data.summary || "—";
+      document.getElementById("resResponse").textContent = data.receptionist_response || "—";
+
+      const badge = document.getElementById("safetyBadge");
+      if (safety.is_emergency) {
+        badge.textContent = "EMERGENCY — HUMAN HANDOFF";
+        badge.className = "badge badge-emergency";
+      } else if (safety.human_handoff) {
+        badge.textContent = "Human Handoff Required";
+        badge.className = "badge badge-warn";
+      } else {
+        badge.textContent = "Normal";
+        badge.className = "badge badge-safe";
+      }
+    }
+
+    async function loadCalls() {
+      try {
+        const resp = await fetch("/calls?limit=25");
+        const rows = await resp.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          callsBody.innerHTML = '<tr><td colspan="8" style="color: var(--muted);">No calls stored yet.</td></tr>';
+          return;
+        }
+        callsBody.innerHTML = rows.map(r => `
+          <tr>
+            <td><code>${escapeHtml(r.call_id)}</code></td>
+            <td>${escapeHtml(r.caller_name || "—")}</td>
+            <td>${escapeHtml(r.phone_number || "—")}</td>
+            <td>${escapeHtml(r.intent)}</td>
+            <td>${escapeHtml(r.language || "—")}</td>
+            <td>${escapeHtml(r.status)}</td>
+            <td>${r.human_handoff ? '<span class="badge badge-warn">YES</span>' : "No"}</td>
+            <td>${escapeHtml(r.is_demo ? "demo" : (r.source_type || "audio"))}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        callsBody.innerHTML = `<tr><td colspan="8" style="color:#fca5a5;">Failed to load calls: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    recordBtn.addEventListener("click", () => {
+      if (isRecording) stopAndProcess();
+      else startRecording();
+    });
+
+    uploadBtn.addEventListener("click", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        setStatus("Please choose an audio file first.", "error");
+        return;
+      }
+      sendAudio(file, file.name);
+    });
+
+    refreshBtn.addEventListener("click", loadCalls);
+    loadCalls();
+  </script>
+</body>
+</html>
