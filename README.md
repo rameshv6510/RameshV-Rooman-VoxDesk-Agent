@@ -147,8 +147,8 @@ Rooman-VoxDesk/
 
 ```powershell
 # 1. Clone and enter the repository
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd Rooman-VoxDesk
+git clone https://github.com/rameshv6510/RameshV-Rooman-VoxDesk-Agent.git
+cd RameshV-Rooman-VoxDesk-Agent
 
 # 2. Create and activate a clean virtual environment
 python -m venv .venv
