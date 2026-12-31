@@ -209,20 +209,21 @@ def detect_intent_rules(
             provider="rule_based",
         )
 
-    # Priority order breaks ties safely (cancellation/rescheduling override generic "appointment").
+    # Priority order breaks ties safely:
+    # - cancellation/rescheduling override generic "appointment"
+    # - explicit booking overrides mentioning a "callback" number/request
     priority = [
         CallIntent.APPOINTMENT_CANCELLATION,
         CallIntent.APPOINTMENT_RESCHEDULING,
-        CallIntent.CALLBACK_REQUEST,
         CallIntent.PRICING_ENQUIRY,
         CallIntent.APPOINTMENT_BOOKING,
+        CallIntent.CALLBACK_REQUEST,
         CallIntent.GENERAL_ENQUIRY,
     ]
     best_intent = max(
         scores.keys(),
         key=lambda i: (
-            # Prefer explicit override intents when matched
-            2 if i in (CallIntent.APPOINTMENT_CANCELLATION, CallIntent.APPOINTMENT_RESCHEDULING, CallIntent.CALLBACK_REQUEST) else 1,
+            2 if i in (CallIntent.APPOINTMENT_CANCELLATION, CallIntent.APPOINTMENT_RESCHEDULING) else 1,
             len(scores[i]),
             -priority.index(i),
         ),

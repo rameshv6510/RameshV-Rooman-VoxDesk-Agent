@@ -1,5 +1,7 @@
 # VoxDesk — Intelligent Multilingual AI Receptionist & Call Management Agent
 
+[![Tests](https://github.com/rameshv6510/RameshV-Rooman-VoxDesk-Agent/actions/workflows/tests.yml/badge.svg)](https://github.com/rameshv6510/RameshV-Rooman-VoxDesk-Agent/actions/workflows/tests.yml)
+
 **Rooman AI Challenge · Reception (Voice) Agent (Intermediate)**
 
 VoxDesk accepts recorded caller audio (WAV, MP3, M4A, OGG, FLAC, WebM), transcribes speech in **English, Hindi, and Kannada**, detects caller intent, extracts structured details with strict anti-hallucination guardrails, flags emergencies for human handoff, generates factual summaries and honest receptionist responses, and stores every call in **SQLite** with search, filtering, analytics, and JSON/CSV exports.
@@ -32,7 +34,8 @@ Small clinics lose bookings and miss urgent patient messages when phone lines ar
 | Query demonstrating stored records | `scripts/show_db_records.py` (actual output in Section 9) |
 | Exports & analytics | `outputs/call_records.json`, `outputs/call_records.csv`, `GET /calls/analytics` |
 | Setup, tradeoffs & limitations | This `README.md` (Sections 4, 6, 11) + pinned `requirements.txt` |
-| Automated tests | `tests/` — `42 passed` (live + unit + API + persistence) |
+| Automated tests | `tests/` — `43 passed` (CI workflow in `.github/workflows/tests.yml`) |
+| Evaluation benchmark | `scripts/run_eval.py` → `outputs/eval_report.json` (`18/18` offline cases) |
 
 ---
 
@@ -82,7 +85,7 @@ flowchart TD
 | **Safety Guardrails** | Multilingual keyword + refusal handler | Free / Deterministic | Expanded from VoiceDesk `evals/safety_eval.py` |
 | **Domain Config** | `config/clinic.yaml` (SmileCare Dental Clinic) | Static YAML | Reused directly from VoiceDesk |
 | **Demo Audio** | `gTTS` + `ffmpeg` (16 kHz mono PCM WAV) | Free / Local tool | Newly generated |
-| **Testing** | `pytest` + FastAPI `TestClient` | Free / Open-source | Newly written (42 tests) |
+| **Testing** | `pytest` + FastAPI `TestClient` + GitHub Actions CI | Free / Open-source | Newly written (43 tests) |
 
 ### Why this stack? (Zero-Cost & 8 GB RAM Reasoning)
 - **Hardware constraint**: This machine has **~5.9 GB usable RAM (8 GB installed)**. Running local 7B LLMs or full PyTorch + Pipecat + WebRTC + ChromaDB would add heavy memory and setup overhead.
@@ -118,21 +121,25 @@ Rooman-VoxDesk/
 │   ├── database.py               # SQLite call_records CRUD, search, filters
 │   ├── call_manager.py           # End-to-end processing orchestrator
 │   └── report_generator.py       # Analytics + JSON/CSV export generators
+├── .github/
+│   └── workflows/tests.yml       # GitHub Actions CI (offline pytest + eval benchmark)
 ├── api/
 │   └── routes.py                 # FastAPI REST endpoints + /ui route
 ├── static/
-│   └── index.html                # Live microphone & file-upload web UI (zero extra deps)
+│   └── index.html                # Live mic, file upload, KPI analytics, search & filters UI
 ├── scripts/
 │   ├── generate_sample_audio.py  # Generates 7 EN/HI/KN WAV clips via gTTS + ffmpeg
 │   ├── seed_demo_data.py         # Runs sample audio + clearly labeled demo edge cases
-│   └── show_db_records.py        # Prints SQL demonstration query results
+│   ├── show_db_records.py        # Prints SQL demonstration query results
+│   └── run_eval.py               # Reproducible 18-case multilingual offline benchmark
 ├── data/
 │   ├── sample_audio/             # 7 generated WAV clips + 1 VoiceDesk MP3 sample
 │   ├── sample_transcripts/       # Reference scenarios & demo edge-case JSON
 │   └── voxdesk.db                # Populated SQLite database (11 records)
 ├── outputs/
 │   ├── call_records.json         # Exported JSON records
-│   └── call_records.csv          # Exported CSV records
+│   ├── call_records.csv          # Exported CSV records
+│   └── eval_report.json          # Offline NLP & safety benchmark report
 └── tests/
     ├── test_audio.py             # Audio validation & cleanup tests
     ├── test_intent.py            # Intent & multilingual safety tests
@@ -200,7 +207,7 @@ uvicorn app:app --reload --port 8000
 - **Live Voice UI (microphone + file upload):** `http://127.0.0.1:8000/ui`
 - **Interactive Swagger docs:** `http://127.0.0.1:8000/docs`
 
-> The `/ui` page uses the browser's built-in microphone API (zero extra Python packages), encodes speech directly to 16 kHz mono PCM WAV in the browser, posts it to `POST /calls/process`, displays the live extracted JSON + safety badge, and refreshes the stored SQLite calls table.
+> The `/ui` console uses the browser's built-in microphone API (zero extra Python packages), encodes speech directly to 16 kHz mono PCM WAV, posts it to `POST /calls/process`, shows live KPI analytics cards (`/calls/analytics`), supports search (`/calls/search`), intent filtering (`/calls/intent/{intent}`), a **Handoff Only** toggle (`/calls/handoff`), and click-any-row detail inspection.
 
 ### Use the CLI
 
@@ -342,10 +349,10 @@ pytest -v tests/
 Actual verified result (Python 3.11.6, live Deepgram + Groq integration test enabled):
 
 ```text
-42 passed in 12.53s
+43 passed in 15.40s
 ```
 
-*Without API keys configured, `test_real_sample_audio_transcription` cleanly skips and the remaining 41 unit/API/DB tests run offline.*
+*Without API keys configured, `test_real_sample_audio_transcription` cleanly skips and the remaining 42 unit/API/DB tests run offline.*
 
 Covered scenarios:
 - Audio validation (valid WAV, empty 0-byte file, unsupported extension, corrupt WAV/MP3 headers, oversized upload, missing disk file, temp-file cleanup on success & exception)
@@ -356,6 +363,23 @@ Covered scenarios:
 - FastAPI end-to-end workflow (`GET /`, `400` on invalid/empty audio, `201` on audio upload, `404` on unknown ID, emergency handoff endpoint, honest STT failure handling, live audio test)
 
 ---
+
+### Offline Evaluation Benchmark (`python scripts/run_eval.py`)
+
+Evaluates the deterministic multilingual pipeline across **18 labeled cases** (English, Hindi Devanagari, Kannada script, spoken digits, incomplete/clinic-owned phone guards, emergencies, medical refusals, and unclear audio) with zero API calls:
+
+| Metric | Score |
+|---|---|
+| All-checks passed | **18 / 18** |
+| Intent accuracy | **100.0%** *(improved from 88.9% after benchmark caught a booking vs. `callback` priority tie-break bug)* |
+| Language detection accuracy | **100.0%** |
+| Phone extraction accuracy (incl. negative guards) | **100.0%** |
+| Emergency recall (`FP = 0`) | **100.0%** |
+| Medical refusal recall (`FP = 0`) | **100.0%** |
+
+Full machine-readable report: `outputs/eval_report.json` (also runs automatically in GitHub Actions CI).
+
+*Note: This benchmark measures the deterministic offline layer — real-world STT accuracy on noisy or short multilingual audio is still subject to the limitations documented in Section 11.*
 
 ## 11. Design Decisions, Tradeoffs & Honest Limitations
 

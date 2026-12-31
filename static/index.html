@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxDesk — Live Voice Receptionist</title>
+  <title>VoxDesk — Live Voice Receptionist Console</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -26,9 +26,9 @@
       min-height: 100vh;
     }
     .container {
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 28px 18px 48px;
+      padding: 26px 18px 48px;
     }
     header {
       display: flex;
@@ -36,7 +36,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
     .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
@@ -47,6 +47,35 @@
       font-size: 0.9rem;
     }
     .links a:hover { text-decoration: underline; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    .kpi .k-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi .k-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .kpi .k-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -55,34 +84,47 @@
       margin-bottom: 18px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
     }
-    .controls {
+    .controls, .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
     }
-    button, select, input[type="file"] {
+    button, select, input[type="file"], input[type="text"] {
       font: inherit;
       border-radius: 10px;
     }
     button {
       border: 0;
-      padding: 11px 18px;
+      padding: 10px 16px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    #recordBtn { background: var(--accent); color: #fff; }
-    #recordBtn.recording { background: var(--danger); }
-    #uploadBtn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    select {
+    .btn-secondary {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 8px 13px;
+      font-size: 0.86rem;
     }
+    .btn-secondary.active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+    #recordBtn { background: var(--accent); color: #fff; }
+    #recordBtn.recording { background: var(--danger); }
+    select, input[type="text"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+    input[type="text"] { min-width: 210px; }
     .meter-wrap {
       margin-top: 14px;
       display: flex;
@@ -112,7 +154,7 @@
     .status-line.ok { color: #86efac; }
     .divider {
       border-top: 1px solid var(--border);
-      margin: 16px 0;
+      margin: 16px 0 0;
       padding-top: 14px;
       display: flex;
       flex-wrap: wrap;
@@ -147,7 +189,7 @@
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
     }
     .badge-safe { background: rgba(34, 197, 94, 0.16); color: #86efac; }
@@ -162,12 +204,12 @@
       line-height: 1.5;
       font-size: 0.94rem;
     }
-    .box strong { color: #b7ccff; display: block; margin-bottom: 4px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .box strong { color: #b7ccff; display: block; margin-bottom: 4px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.87rem;
-      margin-top: 10px;
+      font-size: 0.86rem;
+      margin-top: 12px;
     }
     th, td {
       text-align: left;
@@ -175,7 +217,9 @@
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(79, 140, 255, 0.08); }
     .table-wrap { overflow-x: auto; }
     #previewAudio { width: 100%; margin-top: 12px; display: none; }
     .hidden { display: none; }
@@ -186,8 +230,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>VoxDesk — Live Voice Receptionist</h1>
-        <p class="subtitle">Speak directly into your microphone or upload an audio clip (English, Hindi, Kannada)</p>
+        <h1>VoxDesk — Live Voice Receptionist Console</h1>
+        <p class="subtitle">Record live speech, upload audio clips, search records, and monitor handoffs (EN / HI / KN)</p>
       </div>
       <div class="links">
         <a href="/docs" target="_blank">Swagger API Docs</a>
@@ -196,10 +240,33 @@
       </div>
     </header>
 
+    <section class="kpis" aria-label="Call Analytics">
+      <div class="kpi">
+        <div class="k-label">Total Calls</div>
+        <div id="kpiTotal" class="k-value">—</div>
+        <div id="kpiSplit" class="k-sub">Real vs demo</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Handoff / Emergency</div>
+        <div id="kpiHandoff" class="k-value">—</div>
+        <div id="kpiEmergency" class="k-sub">Emergencies</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Missing Callback</div>
+        <div id="kpiMissingPhone" class="k-value">—</div>
+        <div id="kpiMissingName" class="k-sub">Missing caller name</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Languages</div>
+        <div id="kpiLangs" class="k-value" style="font-size: 1.05rem; margin-top: 9px;">—</div>
+        <div class="k-sub">Detected across calls</div>
+      </div>
+    </section>
+
     <section class="card">
       <div class="controls">
         <button id="recordBtn">Start Live Recording</button>
-        <label for="langSelect" style="color: var(--muted); font-size: 0.9rem;">Language:</label>
+        <label for="langSelect" style="color: var(--muted); font-size: 0.88rem;">Language:</label>
         <select id="langSelect">
           <option value="auto" selected>Auto-detect (EN / HI / KN)</option>
           <option value="en">English (en)</option>
@@ -216,18 +283,18 @@
 
       <audio id="previewAudio" controls></audio>
       <div id="status" class="status-line">Ready. Click "Start Live Recording" and allow microphone access.</div>
-      <div class="hint">Audio is encoded to 16 kHz mono WAV right in your browser, sent to <code>POST /calls/process</code>, transcribed, analyzed, and saved to SQLite.</div>
+      <div class="hint">Audio is encoded to 16 kHz mono WAV in your browser, sent to <code>POST /calls/process</code>, transcribed, safety-checked, extracted, and stored in SQLite.</div>
 
       <div class="divider">
-        <span style="font-size: 0.88rem; color: var(--muted);">Or upload an audio file:</span>
+        <span style="font-size: 0.86rem; color: var(--muted);">Or upload an audio file:</span>
         <input id="fileInput" type="file" accept=".wav,.mp3,.m4a,.ogg,.flac,.webm,audio/*" />
-        <button id="uploadBtn">Process File</button>
+        <button id="uploadBtn" class="btn-secondary">Process File</button>
       </div>
     </section>
 
     <section id="resultCard" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0; font-size:1.15rem;">Processed Call Result</h2>
+        <h2 style="margin:0; font-size:1.12rem;">Call Details</h2>
         <span id="safetyBadge" class="badge badge-safe">Normal</span>
       </div>
 
@@ -248,10 +315,26 @@
     </section>
 
     <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <h2 style="margin:0; font-size:1.1rem;">Stored Calls (SQLite)</h2>
-        <button id="refreshBtn" style="background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; font-size: 0.85rem;">Refresh</button>
+        <div class="filters">
+          <input id="searchInput" type="text" placeholder="Search name, phone, or ID..." />
+          <select id="intentFilter">
+            <option value="">All intents</option>
+            <option value="appointment_booking">appointment_booking</option>
+            <option value="appointment_cancellation">appointment_cancellation</option>
+            <option value="appointment_rescheduling">appointment_rescheduling</option>
+            <option value="general_enquiry">general_enquiry</option>
+            <option value="pricing_enquiry">pricing_enquiry</option>
+            <option value="callback_request">callback_request</option>
+            <option value="emergency">emergency</option>
+            <option value="unknown">unknown</option>
+          </select>
+          <button id="handoffBtn" class="btn-secondary" type="button">Handoff Only</button>
+          <button id="refreshBtn" class="btn-secondary" type="button">Refresh</button>
+        </div>
       </div>
+      <div class="hint" id="tableMeta">Click any row to inspect its transcript, summary, and receptionist response.</div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -286,8 +369,16 @@
     const resultCard = document.getElementById("resultCard");
     const callsBody = document.getElementById("callsBody");
     const refreshBtn = document.getElementById("refreshBtn");
+    const searchInput = document.getElementById("searchInput");
+    const intentFilter = document.getElementById("intentFilter");
+    const handoffBtn = document.getElementById("handoffBtn");
+    const tableMeta = document.getElementById("tableMeta");
 
     let isRecording = false;
+    let handoffOnly = false;
+    let searchTimer = null;
+    let currentRows = [];
+
     let audioCtx = null;
     let mediaStream = null;
     let processor = null;
@@ -303,6 +394,12 @@
       statusEl.className = "status-line" + (type ? " " + type : "");
     }
 
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
     function formatTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
       const s = String(Math.floor(sec % 60)).padStart(2, "0");
@@ -314,8 +411,7 @@
       const ratio = inRate / outRate;
       const newLength = Math.round(buffer.length / ratio);
       const result = new Float32Array(newLength);
-      let offsetResult = 0;
-      let offsetBuffer = 0;
+      let offsetResult = 0, offsetBuffer = 0;
       while (offsetResult < result.length) {
         const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
         let accum = 0, count = 0;
@@ -341,8 +437,8 @@
       writeStr(8, "WAVE");
       writeStr(12, "fmt ");
       view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
-      view.setUint16(22, 1, true); // mono
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
       view.setUint32(24, sampleRate, true);
       view.setUint32(28, sampleRate * 2, true);
       view.setUint16(32, 2, true);
@@ -402,8 +498,7 @@
         pcmChunks = [];
         processor.onaudioprocess = (e) => {
           if (!isRecording) return;
-          const channel = e.inputBuffer.getChannelData(0);
-          pcmChunks.push(new Float32Array(channel));
+          pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
         };
 
         source.connect(analyser);
@@ -442,17 +537,14 @@
       }
 
       const merged = mergeChunks(pcmChunks);
-      const durationSec = merged.length / inputSampleRate;
-      if (durationSec < 0.3) {
+      if (merged.length / inputSampleRate < 0.3) {
         uploadBtn.disabled = false;
         setStatus("Recording was too short (< 0.3s). Please try speaking again.", "error");
         return;
       }
 
-      const resampled = downsampleBuffer(merged, inputSampleRate, 16000);
-      const wavBlob = encodeWav(resampled, 16000);
-      const url = URL.createObjectURL(wavBlob);
-      previewAudio.src = url;
+      const wavBlob = encodeWav(downsampleBuffer(merged, inputSampleRate, 16000), 16000);
+      previewAudio.src = URL.createObjectURL(wavBlob);
       previewAudio.style.display = "block";
 
       const filename = `live_call_${new Date().toISOString().replace(/[:.]/g, "-")}.wav`;
@@ -467,9 +559,8 @@
 
       const form = new FormData();
       form.append("file", blobOrFile, filename);
-      const lang = langSelect.value;
-      if (lang && lang !== "auto") {
-        form.append("language", lang);
+      if (langSelect.value && langSelect.value !== "auto") {
+        form.append("language", langSelect.value);
       }
 
       try {
@@ -479,9 +570,9 @@
           setStatus("Error: " + (data.detail || `HTTP ${resp.status}`), "error");
           return;
         }
-        renderResult(data);
+        renderProcessResult(data);
         setStatus(`Call saved as ${data.call_id} (status: ${data.status}).`, "ok");
-        await loadCalls();
+        await Promise.all([loadAnalytics(), loadCalls()]);
       } catch (err) {
         setStatus("Network error: " + err.message, "error");
       } finally {
@@ -490,31 +581,30 @@
       }
     }
 
-    function renderResult(data) {
+    function renderRecordDetails(rec, extra = {}) {
       resultCard.classList.remove("hidden");
-      const ent = data.entities || {};
-      const safety = data.safety || {};
-      const tx = data.transcription || {};
-      const rec = data.record || {};
+      const intentName = extra.intentName ?? rec.intent ?? "unknown";
+      const conf = extra.confidence ?? rec.confidence;
+      const confTxt = conf !== null && conf !== undefined ? ` (${Math.round(conf * 100)}%)` : "";
 
-      document.getElementById("resCallId").textContent = data.call_id || "—";
-      document.getElementById("resIntent").textContent = `${data.intent?.intent || "unknown"} (${Math.round((data.intent?.confidence || 0) * 100)}%)`;
-      document.getElementById("resName").textContent = ent.caller_name || "null (not provided)";
-      document.getElementById("resPhone").textContent = ent.phone_number || (ent.incomplete_phone_detected ? "null (incomplete)" : "null (not provided)");
-      document.getElementById("resLang").textContent = ent.language || tx.language || "—";
-      const dt = [ent.requested_date, ent.requested_time].filter(Boolean).join(" • ");
+      document.getElementById("resCallId").textContent = rec.call_id || "—";
+      document.getElementById("resIntent").textContent = `${intentName}${confTxt}`;
+      document.getElementById("resName").textContent = rec.caller_name || "null (not provided)";
+      document.getElementById("resPhone").textContent = rec.phone_number || (extra.incompletePhone ? "null (incomplete)" : "null (not provided)");
+      document.getElementById("resLang").textContent = rec.language || "—";
+      const dt = [rec.requested_date, rec.requested_time].filter(Boolean).join(" • ");
       document.getElementById("resDateTime").textContent = dt || "—";
-      document.getElementById("resStatus").textContent = data.status || "—";
-      document.getElementById("resProviders").textContent = `${tx.provider || "—"} / ${rec.llm_provider || "—"}`;
-      document.getElementById("resTranscript").textContent = tx.text || tx.error || "(empty transcript)";
-      document.getElementById("resSummary").textContent = data.summary || "—";
-      document.getElementById("resResponse").textContent = data.receptionist_response || "—";
+      document.getElementById("resStatus").textContent = rec.status || "—";
+      document.getElementById("resProviders").textContent = `${rec.stt_provider || "—"} / ${rec.llm_provider || "—"}`;
+      document.getElementById("resTranscript").textContent = rec.transcript || extra.txError || "(empty transcript)";
+      document.getElementById("resSummary").textContent = rec.summary || "—";
+      document.getElementById("resResponse").textContent = rec.response_text || "—";
 
       const badge = document.getElementById("safetyBadge");
-      if (safety.is_emergency) {
+      if (rec.is_emergency) {
         badge.textContent = "EMERGENCY — HUMAN HANDOFF";
         badge.className = "badge badge-emergency";
-      } else if (safety.human_handoff) {
+      } else if (rec.human_handoff) {
         badge.textContent = "Human Handoff Required";
         badge.className = "badge badge-warn";
       } else {
@@ -523,16 +613,59 @@
       }
     }
 
-    async function loadCalls() {
+    function renderProcessResult(data) {
+      renderRecordDetails(data.record || {}, {
+        intentName: data.intent?.intent,
+        confidence: data.intent?.confidence,
+        incompletePhone: data.entities?.incomplete_phone_detected,
+        txError: data.transcription?.error,
+      });
+    }
+
+    async function loadAnalytics() {
       try {
-        const resp = await fetch("/calls?limit=25");
-        const rows = await resp.json();
-        if (!Array.isArray(rows) || rows.length === 0) {
-          callsBody.innerHTML = '<tr><td colspan="8" style="color: var(--muted);">No calls stored yet.</td></tr>';
+        const resp = await fetch("/calls/analytics");
+        const a = await resp.json();
+        document.getElementById("kpiTotal").textContent = a.total_calls ?? 0;
+        document.getElementById("kpiSplit").textContent = `${a.real_calls ?? 0} real • ${a.demo_calls ?? 0} demo`;
+        document.getElementById("kpiHandoff").textContent = a.human_handoff_count ?? 0;
+        document.getElementById("kpiEmergency").textContent = `${a.emergency_count ?? 0} emergency`;
+        document.getElementById("kpiMissingPhone").textContent = a.missing_callback_count ?? 0;
+        document.getElementById("kpiMissingName").textContent = `${a.missing_caller_name_count ?? 0} missing name`;
+        const langs = Object.entries(a.calls_by_language || {}).map(([k, v]) => `${k}: ${v}`).join(" • ");
+        document.getElementById("kpiLangs").textContent = langs || "—";
+      } catch (_) {}
+    }
+
+    async function loadCalls() {
+      const q = searchInput.value.trim();
+      const intent = intentFilter.value;
+      let url = "/calls?limit=50";
+
+      if (q) {
+        url = `/calls/search?q=${encodeURIComponent(q)}`;
+      } else if (handoffOnly) {
+        url = "/calls/handoff?limit=50";
+      } else if (intent) {
+        url = `/calls/intent/${encodeURIComponent(intent)}?limit=50`;
+      }
+
+      try {
+        const resp = await fetch(url);
+        let rows = await resp.json();
+        if (!Array.isArray(rows)) rows = [];
+        if (q && intent) rows = rows.filter(r => r.intent === intent);
+        if ((q || intent) && handoffOnly) rows = rows.filter(r => r.human_handoff || r.is_emergency);
+
+        currentRows = rows;
+        tableMeta.textContent = `Showing ${rows.length} record(s). Click any row to inspect its transcript, summary, and receptionist response.`;
+
+        if (rows.length === 0) {
+          callsBody.innerHTML = '<tr><td colspan="8" style="color: var(--muted);">No matching calls found.</td></tr>';
           return;
         }
-        callsBody.innerHTML = rows.map(r => `
-          <tr>
+        callsBody.innerHTML = rows.map((r, idx) => `
+          <tr data-idx="${idx}">
             <td><code>${escapeHtml(r.call_id)}</code></td>
             <td>${escapeHtml(r.caller_name || "—")}</td>
             <td>${escapeHtml(r.phone_number || "—")}</td>
@@ -548,11 +681,15 @@
       }
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, ch => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[ch]));
-    }
+    callsBody.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-idx]");
+      if (!tr) return;
+      const rec = currentRows[Number(tr.dataset.idx)];
+      if (rec) {
+        renderRecordDetails(rec);
+        resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
 
     recordBtn.addEventListener("click", () => {
       if (isRecording) stopAndProcess();
@@ -568,8 +705,19 @@
       sendAudio(file, file.name);
     });
 
-    refreshBtn.addEventListener("click", loadCalls);
-    loadCalls();
+    searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadCalls, 220);
+    });
+    intentFilter.addEventListener("change", loadCalls);
+    handoffBtn.addEventListener("click", () => {
+      handoffOnly = !handoffOnly;
+      handoffBtn.classList.toggle("active", handoffOnly);
+      loadCalls();
+    });
+    refreshBtn.addEventListener("click", () => Promise.all([loadAnalytics(), loadCalls()]));
+
+    Promise.all([loadAnalytics(), loadCalls()]);
   </script>
 </body>
 </html>

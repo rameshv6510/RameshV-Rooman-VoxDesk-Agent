@@ -41,6 +41,12 @@ def test_intent_callback_request():
     assert res.intent == CallIntent.CALLBACK_REQUEST
 
 
+def test_booking_with_callback_number_stays_booking():
+    text = "Hi, my name is Rahul. Book a teeth cleaning tomorrow. My callback number is 9845012345."
+    res = detect_intent_rules(text, safety=assess_safety(text))
+    assert res.intent == CallIntent.APPOINTMENT_BOOKING
+
+
 def test_intent_emergency_english():
     text = "Help! There is severe bleeding and my tooth got knocked out after an accident!"
     safety = assess_safety(text, language="en")
