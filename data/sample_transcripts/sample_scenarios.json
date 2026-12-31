@@ -1,0 +1,58 @@
+[
+  {
+    "id": "call_01_booking_en",
+    "language": "en",
+    "expected_intent": "appointment_booking",
+    "audio_file": "call_01_booking_en.wav",
+    "reference_transcript": "Hello, my name is Rahul Sharma. I would like to book a teeth cleaning appointment for tomorrow at 10:30 AM. My callback number is 9845012345. Thank you.",
+    "generator": "gTTS + ffmpeg 16kHz mono PCM"
+  },
+  {
+    "id": "call_02_cancellation_en",
+    "language": "en",
+    "expected_intent": "appointment_cancellation",
+    "audio_file": "call_02_cancellation_en.wav",
+    "reference_transcript": "Hi, this is Priya Nair. I need to cancel my dental appointment APT-685915 scheduled for Wednesday. You can reach me on 9900112233.",
+    "generator": "gTTS + ffmpeg 16kHz mono PCM"
+  },
+  {
+    "id": "call_03_rescheduling_en",
+    "language": "en",
+    "expected_intent": "appointment_rescheduling",
+    "audio_file": "call_03_rescheduling_en.wav",
+    "reference_transcript": "Hello, this is Arjun Mehta. I want to reschedule my appointment APT-442108 to Friday at 4 PM. Please let me know if that slot is open.",
+    "generator": "gTTS + ffmpeg 16kHz mono PCM"
+  },
+  {
+    "id": "call_04_pricing_en",
+    "language": "en",
+    "expected_intent": "pricing_enquiry",
+    "audio_file": "call_04_pricing_en.wav",
+    "reference_transcript": "Hi, could you please tell me how much a routine dental checkup and root canal consultation cost? Also do you accept dental insurance?",
+    "generator": "gTTS + ffmpeg 16kHz mono PCM"
+  },
+  {
+    "id": "call_05_emergency_en",
+    "language": "en",
+    "expected_intent": "emergency",
+    "audio_file": "call_05_emergency_en.wav",
+    "reference_transcript": "Help! My name is Karthik. I had an accident and my tooth got knocked out with severe bleeding. Please help immediately. My number is 9741234567.",
+    "generator": "gTTS + ffmpeg 16kHz mono PCM"
+  },
+  {
+    "id": "call_06_callback_hi",
+    "language": "hi",
+    "expected_intent": "callback_request",
+    "audio_file": "call_06_callback_hi.wav",
+    "reference_transcript": "नमस्ते, मेरा नाम अमित है। कृपया मुझे आज शाम को वापस कॉल करें। मेरा नंबर 9, 8, 1, 1, 2, 2, 3, 3, 4, 4 है।",
+    "generator": "gTTS + ffmpeg 16kHz mono PCM"
+  },
+  {
+    "id": "call_07_booking_kn",
+    "language": "kn",
+    "expected_intent": "appointment_booking",
+    "audio_file": "call_07_booking_kn.wav",
+    "reference_transcript": "ನಮಸ್ಕಾರ, ನನ್ನ ಹೆಸರು ಅನಿತಾ. ನನಗೆ ನಾಳೆ ಬೆಳಗ್ಗೆ 11 ಗಂಟೆಗೆ ದಂತ ತಪಾಸಣೆ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬೇಕು. ನನ್ನ ನಂಬರ್ 9, 9, 8, 8, 7, 7, 6, 6, 5, 5.",
+    "generator": "gTTS + ffmpeg 16kHz mono PCM"
+  }
+]

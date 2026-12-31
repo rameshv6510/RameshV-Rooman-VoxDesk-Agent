@@ -1,0 +1,42 @@
+# Secrets and local environment
+.env
+.env.local
+*.key
+*.pem
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# SQLite transient files (keep data/voxdesk.db for challenge deliverable!)
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
+data/tmp/
+
+# Logs
+logs/
+*.log
+
+# Large ML model weights (never commit)
+*.pt
+*.bin
+*.onnx
+*.safetensors
+models/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
